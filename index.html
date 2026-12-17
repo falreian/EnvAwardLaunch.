@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تدشين جائزة التميز البيئي</title>
+<meta name="description" content="شاشة تفاعلية لتدشين جائزة التميز البيئي للبلديات تُعرض على الشاشة الكبيرة. يضغط الضيف زر التدشين فيكبر شعار الإدارة ويتوهج، ثم يُعلن انطلاق المسابقة وتُعرض فكرتها ومستوياتها الذهبية والفضية والبرونزية ومعاييرها ومراحلها خلال السنة. عرض تعريفي متحرك بهوية خضراء، يشبه شاشات إطلاق المبادرات في الفعاليات.">
+<link href="https://fonts.googleapis.com/css2?family=Zain:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="at0">
+
+<div class="kufic t"></div><div class="kufic b"></div>
+<div class="hdr"><img src="assets/logo-white.png" alt="شعار أمانة المنطقة الشرقية — الإدارة العامة لحماية البيئة"><button class="fsB" id="fsB" title="ملء الشاشة">⛶</button></div>
+
+<section class="scene on" id="s0"><div class="in">
+  <div class="logoWrap"><img src="assets/logo-white.png" alt="شعار أمانة المنطقة الشرقية — الإدارة العامة لحماية البيئة"></div>
+  <div class="titles"><h1>جائزة التميز البيئي للبلديات</h1><div class="yr">2027</div></div>
+  <button class="launch" id="go">تدشين</button>
+</div></section>
+<div class="flash" id="flash"></div>
+
+<section class="scene" id="s1"><div class="ring"></div><div class="ring r2"></div><div class="in">
+  <span class="tag rise" style="--d:.2">رسميًا</span>
+  <p class="big sw rise" style="--d:.5">انطلقت جائزة التميز البيئي للبلديات</p>
+  <p class="now rise" style="--d:1.1">والمنافسة تبدأ من اليوم</p>
+  <div class="trio" id="trio"></div>
+</div></section>
+
+
+
+
+<section class="scene" id="s5"><div class="wrap">
+  <h2 class="sw rise">رحلة الجائزة</h2>
+  <p class="lead rise" style="--d:.2">من إعلان المعايير حتى حفل التتويج</p>
+  <div class="tl" id="tl"></div>
+</div></section>
+
+<section class="scene" id="s6"><div class="in">
+  <img class="rise" src="assets/logo-white.png" alt="شعار الإدارة العامة لحماية البيئة">
+  <p class="big sw rise" style="--d:.3">نتمنى التوفيق لجميع البلديات</p>
+  <button class="again rise" style="--d:1.2" id="again">العودة للبداية</button>
+</div></section>
+
+<nav class="nav" id="dots" aria-label="المشاهد"></nav>
+<div class="navArr"><button id="prevB" aria-label="السابق">›</button><button id="nextB" aria-label="التالي">‹</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RB={g:'#E2B43C',s:'#C9D1D5',b:'#C4844F'};
+$('trio').innerHTML=[['s','فضية',2.1],['g','ذهبية',1.7],['b','برونزية',2.5]].map(([k,n,d])=>`<div class="tm" data-l="${k}" style="--d:${d}"><svg class="rb" viewBox="0 0 100 90" aria-hidden="true"><path d="M8 0h36l18 90H30zM56 0h36L70 90H38z" fill="#2F4535"/><path d="M20 0h10l17 82h-9zM70 0h10L62 82h-9z" fill="${RB[k]}"/></svg><div class="cn"><img src="assets/logo-green.png" alt=""></div><span>${n}</span></div>`).join('');
+const TL=[['إعلان المعايير',''],['التحقق الميداني',''],['رصد البيانات',''],['التقييم النهائي',''],['حفل التتويج','']];
+$('tl').innerHTML=TL.map(([n,t],i)=>`<div class="st rise${i===0?' now':''}" style="--d:${.4+i*.45}"><div class="dot">${i+1}</div><b>${n}</b>${t?`<span>${t}</span>`:''}</div>`).join('');
+
+const ORDER=['s0','s1','s5','s6'];let cur=0;const T=[];
+const DWELL={s1:9000,s5:9000};
+$('dots').innerHTML=ORDER.map((_,i)=>`<button data-i="${i}" aria-label="مشهد ${i+1}"></button>`).join('');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let launching=false;
+function show(i){
+  T.splice(0).forEach(clearTimeout);
+  cur=Math.max(0,Math.min(ORDER.length-1,i));
+  ORDER.forEach((id,j)=>{const s=$(id);if(j===cur){s.classList.remove('on');void s.offsetWidth}s.classList.toggle('on',j===cur)});
+  document.querySelectorAll('#dots button').forEach((b,j)=>b.classList.toggle('on',j===cur));
+  document.body.classList.toggle('at0',cur===0);
+  if(cur!==0){launching=false;setTimeout(()=>{if(cur!==0)$('s0').classList.remove('launching')},900)}
+  // auto-advance after the launch: each scene stays a few seconds, then moves on (last one stays)
+  if(cur>0&&cur<ORDER.length-1)T.push(setTimeout(()=>show(cur+1),DWELL[ORDER[cur]]||8000));
+}
+
+function launch(){
+  if(launching)return;launching=true;
+  $('s0').classList.add('launching');const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  T.push(setTimeout(()=>show(1),reduce?0:2600));
+}
+$('go').addEventListener('click',launch);
+$('again').addEventListener('click',()=>show(0));
+$('dots').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)});
+$('nextB').addEventListener('click',()=>cur===0?launch():show(cur+1));$('prevB').addEventListener('click',()=>show(cur-1));
+addEventListener('keydown',e=>{
+  if(e.key===' '||e.key==='ArrowLeft'||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();cur===0?launch():show(cur+1)}
+  if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
+});
+$('fsB').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
+show(0);
+}
+</script>
+</body>
+</html>
